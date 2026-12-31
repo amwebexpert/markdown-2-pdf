@@ -244,8 +244,7 @@ Production static output: `just demo-build`.
 
 ## Known limitations (v1)
 
-- Markdown support (full matrix in
-  [`docs/specs/p1-c-md2pdf-features.md`](docs/specs/p1-c-md2pdf-features.md)):
+- Markdown support:
 
   | Construct | Rendering |
   | --------- | --------- |
@@ -269,8 +268,9 @@ Production static output: `just demo-build`.
   page), and spacing before a block is dropped at the top of a page. Text is
   left-aligned without hyphenation, kerning or font fallback (glyphs missing
   from Liberation Sans/Mono, e.g. CJK, are not rendered).
-- Unit test coverage is minimal (parser, layout helpers, entry points in
-  `core/`) — run with `just test` (or `cargo test --workspace`). Beyond that,
-  verify manually with `just examples` or `just demo`.
+- Tests: unit tests in each crate plus the `pdf2md-core` round-trip and
+  snapshot suites — run with `just test` (or `cargo test --workspace`). Visual
+  output (fonts, spacing) is not checked automatically; inspect it with
+  `just examples` or `just demo`.
 - Fonts are embedded unsubsetted; OPFS paths are flat filenames (no
   subdirectories).

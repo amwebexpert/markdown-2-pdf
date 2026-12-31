@@ -96,6 +96,12 @@ for a working Vite integration of both modes.
   pass `{ module_or_path }` (URL, `Response`, bytes, or `WebAssembly.Module`) to
   load it from elsewhere.
 - `markdownToPdf(markdown: string): Uint8Array` — PDF bytes. Throws on failure.
+- `markdownImageSources(markdown: string): string[]` — image URLs the document
+  embeds (images alone in their paragraph), in document order.
+- `markdownToPdfWithImages(markdown: string, images: Map<string, Uint8Array> | Record<string, Uint8Array>): MarkdownToPdfResult`
+  — `{ pdf, pageCount, warnings }`. PNG and JPEG are embedded; missing or
+  unsupported images render as `[image: alt]` and are listed in `warnings`.
+  Throws if `images` is not a Map/object of `Uint8Array`s or the conversion fails.
 - `pdfToMarkdown(pdf: Uint8Array, firstPage?, lastPage?, keepHeaders?): PdfToMarkdownResult`
   — `{ markdown, pageCount, warnings }`. Pages are 1-based and inclusive
   (omit both for every page). Throws on invalid range, unreadable or encrypted
