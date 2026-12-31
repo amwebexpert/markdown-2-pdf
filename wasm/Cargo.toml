@@ -7,7 +7,8 @@ publish = false  # shipped as a binary / npm package, not on crates.io
 description = "Markdown to PDF and PDF to Markdown in the browser (WebAssembly; bytes API or OPFS in a Web Worker)"
 readme = "README.md"
 homepage.workspace = true
-repository.workspace = true
+# npm wants the `git+https://….git` form (wasm-pack copies this into package.json).
+repository = "git+https://github.com/amwebexpert/markdown-2-pdf.git"
 keywords = ["markdown", "pdf", "wasm", "webassembly", "opfs"]
 
 [lib]
