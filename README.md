@@ -45,7 +45,8 @@ The [WebToolBox](https://amwebexpert.github.io/etoolbox/#/markdown-composer) web
   plus the `pdf2md` binary for the reverse direction.
 - [`wasm/`](wasm/) — `wasm-bindgen` wrapper exposing `markdownToPdf(markdown)`,
   `markdownToPdfWithImages(markdown, images)`, `markdownImageSources(markdown)`
-  and `pdfToMarkdown(pdf)` (in-memory, any JS context) and `convert(path)` to JS. This is the only
+  and `pdfToMarkdown(pdf, firstPage?, lastPage?, keepHeaders?)` (in-memory, any
+  JS context) and `convert(path)` to JS. This is the only
   crate that touches OPFS; `convert` must run inside a Web Worker (OPFS's
   synchronous access handle is worker-only).
 - [`demo/`](demo/) — minimal Vite + TypeScript page exercising the WASM module.
@@ -75,6 +76,8 @@ From the repo root, run `just` to list recipes. Common entry points:
 | `demo` | WASM build, demo deps, Vite dev server. |
 | `demo-build` | WASM build + production static site in `demo/dist/`. |
 | `check` / `test` / `clippy` / `fmt` / `fmt-check` | Workspace check, unit tests, lint, format. |
+| `clippy-wasm` / `clippy-fix` | Clippy for the WASM crate on `wasm32-unknown-unknown`; apply Clippy's automatic fixes. |
+| `deny` / `machete` | `cargo deny check` (licenses, advisories, sources); `cargo machete` (unused dependencies). |
 | `lint` | Full quality gate run by CI: format check, Clippy (native + WASM), tests, `cargo deny`, `cargo machete`. |
 | `publish-npm` | Scoped WASM build and npm publish. |
 | `clean` | Rust target artifacts, `wasm/pkg/`, demo `node_modules` / `dist/`. |
@@ -226,8 +229,9 @@ package page; `description`, `homepage`, `repository`, and `keywords` in
 [`wasm/Cargo.toml`](wasm/Cargo.toml) fill the sidebar (edit [`wasm/README.md`](wasm/README.md) for npm-facing docs).
 
 Consumers install with `npm install @amwebexpert/md2pdf-wasm`, then either call
-`markdownToPdf(markdown)` from any context (main thread or worker), or `convert(path)`
-in a **Web Worker** with **OPFS** — the demo shows both, see
+`markdownToPdf(markdown)` / `pdfToMarkdown(pdf)` from any context (main thread or
+worker), or `convert(path)` in a **Web Worker** with **OPFS** — the demo shows both
+Markdown → PDF paths, see
 [`demo/src/main.ts`](demo/src/main.ts) and [`demo/src/worker.ts`](demo/src/worker.ts).
 Bundler notes are in [`wasm/README.md`](wasm/README.md).
 
@@ -235,10 +239,14 @@ Bundler notes are in [`wasm/README.md`](wasm/README.md).
 
 From the repo root: `just demo` (builds WASM and starts Vite).
 
-Open the printed local URL. Edit the Markdown, click **Convert to PDF** — it
-writes the text to OPFS, runs the WASM module in a Worker (sync OPFS access
-handle), reads the resulting PDF back from OPFS, and offers it as a download.
-No large buffer is copied across the JS/WASM boundary directly.
+Open the printed local URL, edit the Markdown, then pick a path; both offer
+the PDF as a download:
+
+- **Convert to PDF (Worker + OPFS)** — writes the text to OPFS, runs `convert`
+  in a Worker (sync OPFS access handle) and reads the resulting PDF back from
+  OPFS. No large buffer is copied across the JS/WASM boundary directly.
+- **Convert to PDF (main thread)** — calls `markdownToPdf(markdown)` and gets
+  the PDF bytes back directly.
 
 Production static output: `just demo-build`.
 
