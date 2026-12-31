@@ -130,8 +130,8 @@ pub struct PdfToMarkdownResult {
 /// `data:` URIs. Runs synchronously, so prefer a Web Worker for large
 /// documents. Scanned PDFs (no text layer) are not supported.
 ///
-/// `first_page` / `last_page` are 1-based and inclusive; omit both to convert
-/// every page, omit one to leave that end of the range open. `keep_headers`
+/// `firstPage` / `lastPage` are 1-based and inclusive; omit both to convert
+/// every page, omit one to leave that end of the range open. `keepHeaders`
 /// keeps running headers, footers and page numbers (stripped by default).
 ///
 /// # Errors
@@ -141,9 +141,9 @@ pub struct PdfToMarkdownResult {
 #[wasm_bindgen(js_name = pdfToMarkdown)]
 pub fn pdf_to_markdown(
     pdf: &[u8],
-    first_page: Option<u32>,
-    last_page: Option<u32>,
-    keep_headers: Option<bool>,
+    #[wasm_bindgen(js_name = "firstPage")] first_page: Option<u32>,
+    #[wasm_bindgen(js_name = "lastPage")] last_page: Option<u32>,
+    #[wasm_bindgen(js_name = "keepHeaders")] keep_headers: Option<bool>,
 ) -> Result<PdfToMarkdownResult, JsValue> {
     let options = pdf2md_core::Options {
         pages: page_range(first_page, last_page)?,
